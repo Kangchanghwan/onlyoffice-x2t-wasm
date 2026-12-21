@@ -62,3 +62,4 @@
 - 목적: office-web 앱(`x2tRenderBinToPdf`)이 부르는 `x2t_render_bin_to_pdf_file` 이 우리 x2t 에 없어서(`func is not a function`) docx/xlsx/pptx 의 PDF 내보내기가 안 됐다. 배포본 cs-x2t-10.0.0-ed63e94 의 wasm 에는 이 심볼이 없는 것을 확인했다. (일반 `main1` 로 bin->pdf 를 시도하면 ret=80)
 - 구현: 업스트림(wasmtools/office-web)에는 x2t 소스가 없어 구현을 찾을 수 없었다. 서버의 `NExtractTools::bin2pdf`(pdf_image.h, 내부는 `CPdfFile::OnlineWordToPdfFromBinary`)를 그대로 부르는 C 함수를 `wrap-main.cpp` 에 추가했다. 인자는 (render bin 경로, 글꼴 폴더, 출력 PDF 경로). `-sEXPORTED_FUNCTIONS` 에 `_x2t_render_bin_to_pdf_file` 을 추가했다.
 - 배포본 릴리스 태그를 덮어쓰지 않도록 이 브랜치의 CI 는 `cs-x2t-10.0.0-ed63e94-renderpdf1` 이라는 별도 prerelease 로 올린다.
+- 결과: CI run 50719570984 성공(약 1시간). 산출물 x2t.zip sha256 885df471a76cba32ffbf5008ddd7f2f8f946b5038a2cb00b476e4593098ff619, x2t.wasm 69.6MB, 심볼 x2t_render_bin_to_pdf_file 확인. office-web cs/gate/embed.mjs 에서 docx/doc/xlsx/xls/pptx/ppt 모두 PDF export 가 %PDF- 로 시작하는 바이트(19~47KB)를 돌려줌.
