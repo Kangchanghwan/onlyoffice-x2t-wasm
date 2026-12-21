@@ -57,3 +57,8 @@
 - 그런데 브라우저에서 열리지 않았다. 두 가지 문제가 있었다.
   1. pre-js.js 의 `new URL(mySrc)` 가 상대 경로에서 오류를 낸다. `new URL(mySrc, document.baseURI)` 로 고쳤다.
   2. `CompileError: size 14087016 > maximum function size 7654321`. 시작할 때 한 번 도는 `__wasm_call_ctors`(전역 초기화)에 -Os 링크 최적화가 모든 정적 초기화 함수를 인라인해 14MB 함수 하나가 됐다. 브라우저(V8)의 함수 크기 한도는 약 7.6MB다. 마지막 링크만 -O1 로 낮춰 인라인을 끈다(라이브러리는 그대로 -Os). 링크 시간이 오래 걸리던 것도 같은 원인으로 본다.
+
+## render bin -> PDF 추가 (브랜치 cs/render-bin-pdf)
+- 목적: office-web 앱(`x2tRenderBinToPdf`)이 부르는 `x2t_render_bin_to_pdf_file` 이 우리 x2t 에 없어서(`func is not a function`) docx/xlsx/pptx 의 PDF 내보내기가 안 됐다. 배포본 cs-x2t-10.0.0-ed63e94 의 wasm 에는 이 심볼이 없는 것을 확인했다. (일반 `main1` 로 bin->pdf 를 시도하면 ret=80)
+- 구현: 업스트림(wasmtools/office-web)에는 x2t 소스가 없어 구현을 찾을 수 없었다. 서버의 `NExtractTools::bin2pdf`(pdf_image.h, 내부는 `CPdfFile::OnlineWordToPdfFromBinary`)를 그대로 부르는 C 함수를 `wrap-main.cpp` 에 추가했다. 인자는 (render bin 경로, 글꼴 폴더, 출력 PDF 경로). `-sEXPORTED_FUNCTIONS` 에 `_x2t_render_bin_to_pdf_file` 을 추가했다.
+- 배포본 릴리스 태그를 덮어쓰지 않도록 이 브랜치의 CI 는 `cs-x2t-10.0.0-ed63e94-renderpdf1` 이라는 별도 prerelease 로 올린다.

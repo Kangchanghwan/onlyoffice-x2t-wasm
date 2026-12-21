@@ -1,14 +1,14 @@
 name: cs-build
 on:
   push:
-    branches: [cs/x2t-10.0]
+    branches: [cs/x2t-10.0, cs/render-bin-pdf]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 env:
-  RELEASE_TAG: cs-x2t-10.0.0-ed63e94
+  RELEASE_TAG: cs-x2t-10.0.0-ed63e94-renderpdf1
 
 jobs:
   build:
