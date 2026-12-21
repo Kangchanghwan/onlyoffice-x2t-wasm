@@ -814,7 +814,7 @@ RUN --mount=type=cache,sharing=locked,target=/emsdk/upstream/emscripten/cache/ \
     -l "-L/usr/local/lib" \
     -l "--pre-js /pre-js.js" \
     -l "-sEXPORTED_RUNTIME_METHODS=ccall,FS" \
-    -l "-sEXPORTED_FUNCTIONS=_main1" \
+    -l "-sEXPORTED_FUNCTIONS=_main1,_x2t_render_bin_to_pdf_file" \
     -l "-sALLOW_MEMORY_GROWTH" \
     -c "-O1" \
     X2tConverter/build/Qt/X2tConverter.pro
